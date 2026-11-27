@@ -51,9 +51,47 @@ public:
         sift_up();         // reorganizar el heap según el criterio
     }
 
+    void sift_down() {
+        Greater gt;
+        
+        int parent = 0; // empezamos en la raíz
+        int left;
+        int right;
+
+        int max;
+        
+        while (parent < heap.size() - 1) {
+
+            left = (parent * 2) + 1;
+            right = (parent * 2) + 2;
+            
+            // Comparamos los hijos y guardamos el mayor
+            if (gt(heap[left], heap[right])) {
+                max = left;
+            }
+            else {
+                max = right;
+            }
+
+            // Comparamos el hijo mayor con el padre
+            if (gt(heap[max], heap[parent])) {
+                swap(heap[max], heap[parent]);
+            }
+
+            parent = max;
+        }
+    }
+
     void pop() {
-        //int left = (parent * 2) + 1;
-        //int right = (parent * 2) + 2;
+        if (heap.empty()) {
+            return;
+        }
+        else {
+            swap(heap[0],heap[heap.size() - 1]); // intercambiamos la raíz con el último elemento del heap/array
+            heap.pop_back(); // eliminamos la raíz
+            sift_down();     // reorganizamos el heap según el criterío
+        }
+        
     }
 };
 
