@@ -40,4 +40,16 @@ struct Node {
         //Edge e(index, to, weight);
         //edges.push_back(e);
     }
+
+    void removeEdge(int to) {
+        // Recorremos edges usando un iterador hasta llegar al final
+        for (auto i = edges.begin(); i != edges.end(); i++) {
+            if ( i->to == to) { // vamos buscando la arista que queremos eliminar, eliminamos y terminamos
+                edges.erase(i);
+                break;
+            }
+        }
+    }
 };
+
+// desde imperio español hasta lo de hoy 28/11/2026
