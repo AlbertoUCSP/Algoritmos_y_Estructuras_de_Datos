@@ -30,5 +30,14 @@ struct Node {
 
     void addEdge(int to, int weight) {
         edges.push_back(Edge(index, to, weight));
+        
+        /***ALTERNATIVAS EQUIVALENTES***/
+
+        /**Puntero this**/
+        //this->edges.push_back(Edge(index, to, weight));
+
+        /**Declarando directamente el objeto Edge**/
+        //Edge e(index, to, weight);
+        //edges.push_back(e);
     }
 };
