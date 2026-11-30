@@ -6,8 +6,8 @@ using namespace std;
 struct Edge {
 
     // Atributos para conectar vértices entre si (desde A hasta B)
-    int from;   // vértice A
-    int to;     // vértice B 
+    int from;   // vértice A (desde)
+    int to;     // vértice B (hasta)
     int weight; // peso/costo de la arista
 
     // Inicializamos la arista pasandole de dónde a dónde irá y su peso
@@ -49,6 +49,16 @@ struct Node {
                 break;
             }
         }
+    }
+
+    bool hasEdge(int to) {
+        // Recorremos usando un iterador
+        for (auto i = edges.begin(); i != edges.end(); i++) {
+            if ( i->to == to) { // buscamos si existe alguna arista del nodo actual hasta el nodo "to"
+                return true;
+            }
+        }
+        return false;
     }
 };
 
