@@ -6,8 +6,8 @@ using namespace std;
 struct Edge {
 
     // Atributos para conectar vértices entre si (desde A hasta B)
-    int from;   // vértice A (desde)
-    int to;     // vértice B (hasta)
+    int from;   // índice del vértice de origen(A - Desde).
+    int to;     // índice del vértice de destino(B - Hasta).
     int weight; // peso/costo de la arista
 
     // Inicializamos la arista pasandole de dónde a dónde irá y su peso
@@ -60,6 +60,51 @@ struct Node {
         }
         return false;
     }
+};
+
+class CGraph {
+protected:
+    vector<Node> nodes; // vector de vértices/nodos del grafo
+    int nNodes;         // número de nodos del grafo
+    bool directed;      // grafo dirijido o no dirijido 
+
+public:
+    CGraph(bool dir = false) {
+        directed = dir;
+        nNodes = 0;
+    }
+
+    int addNode(int data) {
+
+    };
+
+    void removeNode(int u) {
+
+    };
+
+    void addEdge(int u, int v, int data) {
+
+    };
+
+    void removeEdge(int u, int v) {
+
+    };
+
+    bool hasEdge(int u, int v) {
+
+    };
+
+    Node& getNode(int u) {
+
+    };
+    
+    int vertexCount() {
+
+    };
+
+    void print() {
+        
+    };
 };
 
 // desde imperio español hasta lo de hoy 28/11/2026
