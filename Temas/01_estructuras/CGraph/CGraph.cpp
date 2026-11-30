@@ -23,9 +23,10 @@ struct Node {
     int index; // índice del nodo
     list<Edge> edges; // lista de aristas (cada nodo tendrá su propia lista)
 
-    Node(int v, int i) {
-        data = v;
+    Node(int i, int d) {
         index = i;
+        data = d;
+        
     }   
 
     void addEdge(int to, int weight) {
@@ -75,23 +76,46 @@ public:
     }
 
     int addNode(int data) {
+        int index = nNodes; // índice del vértice/nodo que agregaremos 
+        nodes.push_back(Node(index, data)); // creamos y agregamos el nuevo vértice/nodo
 
+        nNodes++;
+
+        return index;
+
+        /**EQUIVALENTE**/
+        //nodes.push_back(Node(nNodes, data));
+        //nNodes++;
+        //return nNodes - 1;
+
+        //OBERVACIÓN: Se aprovecha el momento de la inserción, cuando ya se conoce el índice asignado, para devolverlo directamente.
+        // Por eso la función es int y no void, esto facilitará otras acciones como agregar aristas entre vértices/nodos.
     };
 
     void removeNode(int u) {
 
     };
 
-    void addEdge(int u, int v, int data) {
+    void addEdge(int u, int v, int data) { // desde u hasta v con peso data
+        // Agregamos una arista desde u hacia v
+        nodes[u].addEdge(v, data);
 
+        // Si el grafo no es dirigido, se agrega tambien una arista de regreso para mantener la propiedad
+        if(!directed) { 
+            nodes[v].addEdge(u, data);
+        }
     };
 
     void removeEdge(int u, int v) {
+        nodes[u].removeEdge(v);
 
+        if(!directed) { 
+            nodes[v].removeEdge(u);
+        }
     };
 
     bool hasEdge(int u, int v) {
-
+        nodes[u].hasEdge(v);
     };
 
     Node& getNode(int u) {
@@ -99,7 +123,7 @@ public:
     };
     
     int vertexCount() {
-
+        return nNodes;
     };
 
     void print() {
