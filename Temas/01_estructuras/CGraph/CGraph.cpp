@@ -1,6 +1,7 @@
 #include <iostream>
 #include <vector>
 #include <list>
+#include <cassert>
 using namespace std;
 
 struct Edge {
@@ -75,6 +76,10 @@ public:
         nNodes = 0;
     }
 
+    void validateVertex(int u) {
+        assert(u >= 0 && u < nNodes);
+    }
+
     int addNode(int data) {
         int index = nNodes; // índice del vértice/nodo que agregaremos 
         nodes.push_back(Node(index, data)); // creamos y agregamos el nuevo vértice/nodo
@@ -93,7 +98,24 @@ public:
     };
 
     void removeNode(int u) {
+        // Recorremos nodes y vamos eliminando (de los otros nodos) aristas entrantes hacia u
+        for (auto i = nodes.begin(); i != nodes.end(); i++) {
+            if (i->hasEdge(u)) {
+                i->removeEdge(u);
+            }
+        }
 
+        nodes.erase(nodes.begin() + u); // eliminamos el nodos u con todas sus aristas salientes
+
+        // Actualizamos los índices - PENDIENTE
+      
+
+        for (int i{0}; i < nNodes - 1; i++) {
+            nodes[i].index = i;
+        }
+
+
+        nNodes--;
     };
 
     void addEdge(int u, int v, int data) { // desde u hasta v con peso data
