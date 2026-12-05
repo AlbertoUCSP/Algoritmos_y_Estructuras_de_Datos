@@ -17,6 +17,24 @@ struct SNode {
     }
 };
 
+class CSMatrix;
+
+class Celda {
+private:
+    CSMatrix& matriz;
+    int x;
+    int y;
+
+public:
+    Celda(CSMatrix& m, int _x, int _y) : matriz{m}, x{_x}, y{_y} {}
+
+    // Para leer: int a = m(2, 0);
+    operator int();
+
+    // Para escribir: m(2, 0) = 5;
+    Celda& operator=(int v);
+};
+
 class CSMatrix {
 private:
 
@@ -45,7 +63,7 @@ public:
     /***NIVEL DE ABSTRACCIÓN 0***/
     // Busqueda horizontal
     bool find_x(int x, int y, SNode**& px) { // recibe como parametros ambas coordenadas y un puntero como referencia para señalar donde está el nodo
-        px = coord_x + (x - 1);  
+        px = coord_x + x;  
 
         while (*px != nullptr && (*px)->y < y) { // evitamos acceder a nullptr por error y avanzamos mientras sea menor a la columna buscada
             px = &(*px)->next;
@@ -56,7 +74,7 @@ public:
 
     // Busqueda vertical
     bool find_y(int y, int x, SNode**& py) {
-        py = coord_y + (y - 1);
+        py = coord_y + y;
 
         while (*py != nullptr && (*py)->x < x) {
             py = &(*py)->down;
@@ -85,7 +103,7 @@ public:
 
             (*px) = new SNode(x,y,v); // creación del nuevo nodo
             
-            *py = *px;
+            *py = *px; // Hacemos que el enlace vertical apunte al mismo nuevo nodo que el enlace horizontal, ya que ambos corresponden a la coordenada (x,y). 
 
             // Reorganizamos las conexiones
             (*px)->next = tmp_x;
@@ -122,7 +140,62 @@ public:
         }
     }
 
+    // Obtener el valor de una coordenada
+    int get(int x, int y) {
+        SNode** px;
+
+        // Buscamos si existe un nodo en esa coordeanda y devolvemos un valor
+        if (find_x(x,y,px)) {
+            return (*px)->value; // si existe
+        }
+        else {
+            return 0; // si no existe un nodo su valor es cero(propiedad de la matriz)
+        }
+    }
+
+    // Modificar el valor de una coordenada
+    void set(int x, int y, int v) {
+        SNode** px;
+
+        // Buscamos un nodo en la coordenada
+        if(find_x(x,y,px)) {
+            if (v == 0) { // si el valor que queremos meter el 0, el nodo se elimina
+                remove(x,y);
+            }
+            else {        // si no es 0, actualizamos el valor del nodo
+                (*px)->value = v;
+            }
+        }
+        // Si el nodo no existe, lo creamos
+        else {
+            if (v != 0) {
+                insert(x,y,v);
+            }
+        }
+    }
+
+    // Sobrecarga simple
+    /*int operator()(int x, int y) {
+        return get(x,y);
+    }*/
+
+    // Sobrecarga usando un objeto auxiliar Celda
+    Celda operator()(int x, int y) {
+        return Celda(*this, x, y);
+    }
+
 };
+
+// Lectura
+Celda::operator int() {
+    return matriz.get(x,y);
+}
+
+// Escritura
+Celda& Celda::operator=(int v) {
+    matriz.set(x,y,v);
+    return *this;
+}
 
 int main() {
 
