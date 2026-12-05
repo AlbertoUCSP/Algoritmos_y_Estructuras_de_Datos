@@ -5,36 +5,40 @@ using namespace std;
 // MAX HEAP: Padre >= Hijos -> el máximo valor está en el root
 // MIN HEAP: Padre <= Hijos -> el mínimo valor está en el root
 
+template<typename T>
 struct Node {
-    int value;
+    T value;
     Node* left;
     Node* right;
     Node* parent; // puntero al padre de un nodo, ayudará a reorganizar el heap según el criterio
 
-    Node(int v) {
+    Node(T v) {
         value = v;
         parent = left = right = nullptr;
         
     }
 };
 
-// FUNCTOR PARA MIN HEAP
+template<typename T>// FUNCTOR PARA MIN HEAP
 struct Less {
-    bool operator()(int a, int b) {
+    bool operator()(T a, T b) {
         return a < b;
     }
 };
 
 // FUNCTOR PARA MAX HEAP
+template<typename T>
 struct Greater {
-    bool operator()(int a, int b) {
+    bool operator()(T a, T b) {
         return a > b;
     }
 };
 
+template<typename T, typename Ord = Greater<T>>
 class XHeap {
 private:
-    Node* root;
+    Node<T>* root;
+    Ord ord;
     int nelem;
 
 public: 
@@ -43,7 +47,7 @@ public:
         nelem = 0;
     }
 
-    void destroy(Node* p) {
+    void destroy(Node<T>* p) {
         if (p == nullptr) {
             return;
         }
@@ -64,7 +68,7 @@ public:
         return root == nullptr;
     }
 
-    int top() {
+    T top() {
         if (empty() == 1) {
             return 0;
         }
@@ -74,15 +78,15 @@ public:
     }
 
     // Buscará el siguiente lugar de inserción siguiendo el criterio del Heap
-    Node** insertion_place(Node*& q) {
-        Node** p = &root; // empezamos la busqueda desde la raíz
+    Node<T>** insertion_place(Node<T>*& q) {
+        Node<T>** p = &root; // empezamos la busqueda desde la raíz
 
         if (empty() == 1) {
             return p;
         }
         else {
             // Creamos una cola para hacer un recorrido por niveles
-            queue<Node*> qn;
+            queue<Node<T>*> qn;
             qn.push(root); // agregamos el root a la cola
 
             // Recorremos mientras la cola no este vacía
@@ -114,15 +118,15 @@ public:
         return p; // retornamos el puntero que señala el lugar de iserción
     }
 
-    Node* find_last() {
-        Node* p; // p apuntará al último nodo
+    Node<T>* find_last() {
+        Node<T>* p; // p apuntará al último nodo
 
         if (empty()) {
             return nullptr;
         }
 
         else {
-            queue<Node*> qn; // cola para el recorrido por niveles
+            queue<Node<T>*> qn; // cola para el recorrido por niveles
             qn.push(root);      // agregamos la raíz a la cola
 
             while (!qn.empty()) { // procesamos hasta que la cola quede vacía
@@ -146,13 +150,12 @@ public:
     }
 
     // Funcion para reorganizar el heap despúes de una INSERCIÓN
-    void sift_up(Node* p) {
-        Less ls; // criterio del heap
+    void sift_up(Node<T>* p) {
 
         while (p->parent != nullptr) { // recorremos hacia arriba hasta llegar a la raiz
             
             // Si el criterio no se cumple, lo arreglamos intercambiando los valores del padre y el hijo
-            if (ls(p->value, p->parent->value)) { 
+            if (ord(p->value, p->parent->value)) { 
                 swap(p->value, p->parent->value);    
                 p = p->parent; // subimos al padre para seguir comparando 
             }
@@ -163,11 +166,11 @@ public:
         }
     }
 
-    void push(int x) {
-        Node* q = nullptr; // inicializamos q con null para manejar el caso de un árbol vacio y asi root->parent sera nullptr
-        Node** p = insertion_place(q); // q apunta al padre del nuevo nodo, que ayudará a establecer la relación en la inserción
+    void push(T x) {
+        Node<T>* q = nullptr; // inicializamos q con null para manejar el caso de un árbol vacio y asi root->parent sera nullptr
+        Node<T>** p = insertion_place(q); // q apunta al padre del nuevo nodo, que ayudará a establecer la relación en la inserción
         
-        *p = new Node(x); // creamos el nuevo nodo
+        *p = new Node<T>(x); // creamos el nuevo nodo
         (*p)->parent = q; // lo conectamos a su padre
 
         sift_up(*p); // colocamos el nodo insertado en su lugar
@@ -175,9 +178,8 @@ public:
         nelem++;
     }
 
-    void sift_down(Node* p) {
-        Less ls;
-        Node* q; // apuntará al hijo que debemos comparar con el padre
+    void sift_down(Node<T>* p) {
+        Node<T>* q; // apuntará al hijo que debemos comparar con el padre
 
         while (p != nullptr) {
 
@@ -194,7 +196,7 @@ public:
                 q = p->left;
             }
             // Padre con ambos hijos, los comparamos y dejamos q apuntando al menor
-            else if (ls(p->left->value, p->right->value)) {
+            else if (ord(p->left->value, p->right->value)) {
                 q = p->left;
             }
             else {
@@ -202,7 +204,7 @@ public:
             }
 
             // Comparo el menor hijo con el padre
-            if (ls(q->value, p->value)) {
+            if (ord(q->value, p->value)) {
                 swap(q->value, p->value);
                 p = q;
             }
@@ -222,7 +224,7 @@ public:
             root = nullptr;
         }
         else {
-            Node* last = find_last();
+            Node<T>* last = find_last();
             swap(root->value, last->value);
             
             if (last->parent->left == last) {
